@@ -1,0 +1,81 @@
+service: taller-orders
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'local'}
+  environment:
+    ORDERS_TABLE: taller-orders-${self:provider.stage}-orders
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Scan
+            - dynamodb:GetItem
+          Resource: "arn:aws:dynamodb:${self:provider.region}:*:table/taller-orders-${self:provider.stage}-orders"
+
+plugins:
+  - serverless-localstack
+
+custom:
+  localstack:
+    stages:
+      - local
+    host: http://localhost:4566
+    autostart: false
+  build:
+    esbuild: false
+
+functions:
+  createOrder:
+    name: taller-${self:provider.stage}-Orders-Create
+    handler: src/handlers/createOrder.createOrder
+    events:
+      - http:
+          method: post
+          path: /orders/create
+          cors: true
+
+  getOrders:
+    name: taller-${self:provider.stage}-Orders-Get
+    handler: src/handlers/getOrders.handler
+    events:
+      - http:
+          method: get
+          path: /orders
+          cors: true
+
+  getOrderById:
+    name: taller-${self:provider.stage}-Orders-GetById
+    handler: src/handlers/getOrderById.handler
+    events:
+      - http:
+          method: get
+          path: /orders/{id}
+          cors: true
+
+resources:
+  Resources:
+    OrdersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: taller-orders-${self:provider.stage}-orders
+        AttributeDefinitions:
+          - AttributeName: orderId
+            AttributeType: S
+          - AttributeName: userId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: orderId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: UserOrdersIndex
+            KeySchema:
+              - AttributeName: userId
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+        BillingMode: PAY_PER_REQUEST

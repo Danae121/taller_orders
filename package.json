@@ -1,0 +1,35 @@
+{
+  "name": "taller_orders",
+  "version": "1.0.0",
+  "description": "Modulo para el taller de AWS con Serverless hecho para manejar las peticiones de las ordenes",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy:dev": "serverless deploy --stage local --aws-profile serverless_user_personal",
+    "remove:dev": "serverless remove --stage local --aws-profile serverless_user_personal",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "AWS",
+    "Node.js",
+    "Serverless"
+  ],
+  "author": "Linzy",
+  "license": "ISC",
+  "devDependencies": {
+    "@serverless/typescript": "^4.30.0",
+    "@types/aws-lambda": "^8.10.161",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^10.0.0",
+    "serverless": "^4.0.0",
+    "serverless-localstack": "^1.4.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "bcryptjs": "^2.4.3",
+    "uuid": "^10.0.0"
+  }
+}
